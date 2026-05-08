@@ -1,0 +1,32 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <div class="page-kicker">LOTE {{ operation.lote_id|upper }}</div>
+        <h1 class="page-title">Apagar movimentação</h1>
+        <p class="page-subtitle">{{ movement.crew_member.name|upper }}</p>
+    </div>
+</div>
+
+<form class="surface form-surface" method="post">
+    {% csrf_token %}
+
+    <div class="alert alert-warning">
+        Esta ação remove somente a movimentação deste tripulante dentro do lote. O cadastro do tripulante continua existindo.
+    </div>
+
+    <p class="mb-0">
+        Confirme para apagar esta movimentação.
+    </p>
+
+    <div class="form-actions">
+        <button class="btn btn-danger" type="submit">Apagar movimentação</button>
+        <a class="btn btn-outline-secondary" href="{% url 'operation_detail' operation.lote_id %}">
+            Cancelar
+        </a>
+    </div>
+</form>
+
+{% endblock %}

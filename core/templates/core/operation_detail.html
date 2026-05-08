@@ -1,0 +1,193 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <div class="page-kicker">LOTE {{ operation.lote_id|upper }}</div>
+        <h1 class="page-title">{{ operation.client.name|upper }} · {{ operation.vessel.name|upper }}</h1>
+        <p class="page-subtitle">Controle das movimentações vinculadas a este atendimento.</p>
+    </div>
+
+    <div class="d-flex gap-2 flex-wrap">
+        {% if operation_locked %}
+            <button class="btn btn-outline-secondary" type="button" disabled>Editar status</button>
+            <button class="btn btn-secondary" type="button" disabled>Adicionar tripulante</button>
+        {% else %}
+            <a class="btn btn-outline-primary" href="{% url 'edit_operation_status' operation.lote_id %}">
+                Editar status
+            </a>
+            <a class="btn btn-primary" href="{% url 'add_movement' operation.lote_id %}">
+                Adicionar tripulante
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+{% if operation_locked %}
+    <div class="alert alert-secondary">
+        Este lote está {{ operation.get_status_display|upper }}. As ações de edição estão desabilitadas.
+    </div>
+{% endif %}
+
+<div class="summary-grid">
+    <div class="summary-item">
+        <span class="summary-label">Cliente</span>
+        <span class="summary-value">{{ operation.client.name|upper }}</span>
+    </div>
+    <div class="summary-item">
+        <span class="summary-label">Navio</span>
+        <span class="summary-value">{{ operation.vessel.name|upper }}</span>
+    </div>
+    <div class="summary-item">
+        <span class="summary-label">Terminal</span>
+        <span class="summary-value">
+            {% if operation.terminal %}
+                {{ operation.terminal.name|upper }} / {{ operation.terminal.state|upper }}
+            {% else %}
+                -
+            {% endif %}
+        </span>
+    </div>
+    <div class="summary-item">
+        <span class="summary-label">Status</span>
+        <span class="summary-value">{{ operation.get_status_display|upper }}</span>
+    </div>
+    <div class="summary-item">
+        <span class="summary-label">Criado em</span>
+        <span class="summary-value">{{ operation.created_at|date:"d/m/Y H:i" }}</span>
+    </div>
+</div>
+
+<div class="surface table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Tripulante</th>
+                <th>Passaporte</th>
+                <th>Nacionalidade</th>
+                <th>Tipo</th>
+                <th>Status</th>
+                <th>Voo</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for movement in movements %}
+            <tr>
+                <td>
+                    <div class="fw-semibold">{{ movement.crew_member.name|upper }}</div>
+                    {% if movement.crew_member.role %}
+                        <div class="text-muted small">{{ movement.crew_member.role|upper }}</div>
+                    {% endif %}
+                    {% if movement.crew_member.sid_number %}
+                        <div class="text-muted small">SID: {{ movement.crew_member.sid_number|upper }}</div>
+                    {% endif %}
+                </td>
+                <td>
+                    <div>{{ movement.crew_member.passport_number|upper }}</div>
+                    {% if movement.crew_member.passport_expiration %}
+                        <div class="text-muted small">VALIDADE: {{ movement.crew_member.passport_expiration|date:"d/m/Y" }}</div>
+                    {% endif %}
+                </td>
+                <td>{{ movement.crew_member.nationality|default:"-"|upper }}</td>
+                <td>{{ movement.get_type_display|upper }}</td>
+                <td>
+                    {% if movement.status == "completed" %}
+                        <span class="badge bg-success">CONCLUÍDO</span>
+                    {% elif movement.status == "in_transit" %}
+                        <span class="badge bg-warning text-dark">EM DESLOCAMENTO</span>
+                    {% elif movement.status == "issue" %}
+                        <span class="badge bg-danger">PENDÊNCIA</span>
+                    {% elif movement.status == "cancelled" %}
+                        <span class="badge bg-dark">CANCELADO</span>
+                    {% else %}
+                        <span class="badge bg-secondary">{{ movement.get_status_display|upper }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if movement.flight %}
+                        <span class="fw-semibold">{{ movement.flight.airline|upper }} {{ movement.flight.flight_number|upper }}</span>
+                        <div class="text-muted small">{{ movement.flight.origin|upper }} → {{ movement.flight.destination|upper }}</div>
+                        <div class="text-muted small">DECOLAGEM: {{ movement.flight.departure|date:"d/m/Y H:i"|upper }}</div>
+                    {% else %}
+                        <span class="text-muted">SEM VOO</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="d-flex gap-2 flex-wrap">
+                        {% if operation_locked %}
+                            <button class="btn btn-outline-secondary btn-sm" type="button" disabled>Notas</button>
+                            <button class="btn btn-outline-secondary btn-sm" type="button" disabled>Editar</button>
+                        {% else %}
+                            <button
+                                class="btn btn-outline-secondary btn-sm"
+                                type="button"
+                                data-bs-toggle="modal"
+                                data-bs-target="#movementNotes{{ movement.id }}"
+                            >
+                                Notas
+                            </button>
+                            <a class="btn btn-outline-primary btn-sm" href="{% url 'edit_movement' operation.lote_id movement.id %}">
+                                Editar
+                            </a>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7">
+                    <div class="empty-state">
+                        Nenhum tripulante vinculado a este lote.
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if not operation_locked %}
+    {% for movement in movements %}
+    <div class="modal fade" id="movementNotes{{ movement.id }}" tabindex="-1" aria-labelledby="movementNotesLabel{{ movement.id }}" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <div class="page-kicker mb-1">Anotações individuais</div>
+                        <h2 class="modal-title fs-5" id="movementNotesLabel{{ movement.id }}">
+                            {{ movement.crew_member.name|upper }}
+                        </h2>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    {% if movement.notes %}
+                        <p class="mb-0">{{ movement.notes|linebreaksbr }}</p>
+                    {% else %}
+                        <p class="text-muted mb-0">Nenhuma anotação registrada para este tripulante.</p>
+                    {% endif %}
+                </div>
+                <div class="modal-footer">
+                    <a class="btn btn-outline-primary" href="{% url 'edit_movement' operation.lote_id movement.id %}">
+                        Editar anotações
+                    </a>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% endif %}
+
+<div class="surface mt-4 p-4">
+    <div class="page-kicker">Anotações gerais do atendimento</div>
+    {% if operation.notes %}
+        <p class="mb-0">{{ operation.notes|linebreaksbr }}</p>
+    {% else %}
+        <p class="text-muted mb-0">Nenhuma anotação registrada.</p>
+    {% endif %}
+</div>
+
+{% endblock %}

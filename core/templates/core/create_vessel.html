@@ -1,0 +1,32 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <div class="page-kicker">Cadastro</div>
+        <h1 class="page-title">Novo Navio</h1>
+        <p class="page-subtitle">Cadastre o navio para usá-lo em um novo atendimento.</p>
+    </div>
+</div>
+
+<form class="surface form-surface" method="post">
+    {% csrf_token %}
+
+    {% for field in form %}
+        <div class="mb-3">
+            <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+                <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+            {% endif %}
+        </div>
+    {% endfor %}
+
+    <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Salvar navio</button>
+        <a class="btn btn-outline-secondary" href="{% url 'create_operation' %}">Voltar</a>
+    </div>
+</form>
+
+{% endblock %}

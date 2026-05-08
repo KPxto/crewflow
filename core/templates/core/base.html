@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CrewFlow</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --cf-bg: #f4f7fb;
+            --cf-ink: #152033;
+            --cf-muted: #637083;
+            --cf-line: #dbe3ee;
+            --cf-blue: #174ea6;
+        }
+
+        body {
+            background: var(--cf-bg);
+            color: var(--cf-ink);
+            font-size: 15px;
+        }
+
+        main {
+            padding: 28px 20px 48px;
+        }
+
+        .app-shell {
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        .navbar {
+            border-bottom: 1px solid rgba(255, 255, 255, .08);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            letter-spacing: .2px;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .page-kicker {
+            color: var(--cf-muted);
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .page-subtitle {
+            color: var(--cf-muted);
+            margin: 6px 0 0;
+        }
+
+        .surface {
+            background: #fff;
+            border: 1px solid var(--cf-line);
+            border-radius: 8px;
+            box-shadow: 0 8px 24px rgba(21, 32, 51, .06);
+        }
+
+        .form-surface {
+            max-width: 760px;
+            padding: 24px;
+        }
+
+        .summary-grid {
+            display: grid;
+            gap: 12px;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            margin-bottom: 20px;
+        }
+
+        .summary-item {
+            background: #fff;
+            border: 1px solid var(--cf-line);
+            border-radius: 8px;
+            padding: 14px 16px;
+        }
+
+        .summary-label {
+            color: var(--cf-muted);
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        .summary-value {
+            font-weight: 700;
+        }
+
+        .table {
+            margin-bottom: 0;
+        }
+
+        .table thead th {
+            background: #eaf0f8;
+            color: #26364d;
+            font-size: 12px;
+            letter-spacing: .02em;
+            text-transform: uppercase;
+        }
+
+        .table td,
+        .table th {
+            padding: 14px 16px;
+        }
+
+        .empty-state {
+            color: var(--cf-muted);
+            padding: 28px;
+            text-align: center;
+        }
+
+        .badge {
+            border-radius: 999px;
+            font-weight: 700;
+            padding: 6px 10px;
+        }
+
+        .btn-primary {
+            background: var(--cf-blue);
+            border-color: var(--cf-blue);
+        }
+
+        .form-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .filter-tabs {
+            align-items: center;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+        }
+
+        .filter-tab {
+            border: 1px solid transparent;
+            border-radius: 999px;
+            color: var(--cf-muted);
+            font-size: 13px;
+            font-weight: 700;
+            padding: 7px 12px;
+            text-decoration: none;
+        }
+
+        .filter-tab:hover {
+            background: #eef3fa;
+            color: var(--cf-ink);
+        }
+
+        .filter-tab.active {
+            background: #e7eef9;
+            border-color: #c9d8ee;
+            color: var(--cf-blue);
+        }
+
+        @media (max-width: 576px) {
+            .page-header,
+            .form-actions {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .page-title {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid app-shell">
+            <a class="navbar-brand" href="{% url 'operation_list' %}">
+                CrewFlow
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'operation_list' %}">
+                            Atendimentos
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'client_list' %}">
+                            Clientes
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'vessel_list' %}">
+                            Navios
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'terminal_list' %}">
+                            Terminais
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'crew_list' %}">
+                            Tripulantes
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'flight_list' %}">
+                            Voos
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+                {% if user.is_authenticated %}
+                <div class="d-flex align-items-center gap-3">
+                    <span class="navbar-text small">
+                        {{ user.username }}
+                    </span>
+                    <a class="btn btn-outline-light btn-sm" href="{% url 'logout' %}">
+                        Sair
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <div class="app-shell">
+            {% block content %}
+            {% endblock %}
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

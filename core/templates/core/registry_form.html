@@ -1,0 +1,40 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <div class="page-kicker">{{ page_kicker }}</div>
+        <h1 class="page-title">{{ page_title }}</h1>
+        {% if page_subtitle %}
+            <p class="page-subtitle">{{ page_subtitle }}</p>
+        {% endif %}
+    </div>
+</div>
+
+<form class="surface form-surface" method="post">
+    {% csrf_token %}
+    {% if next_url_name %}
+        <input type="hidden" name="next" value="{{ next_url_name }}">
+    {% endif %}
+
+    {% for field in form %}
+        <div class="mb-3">
+            <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}
+                <div class="form-text">{{ field.help_text }}</div>
+            {% endif %}
+            {% if field.errors %}
+                <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+            {% endif %}
+        </div>
+    {% endfor %}
+
+    <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Salvar</button>
+        <a class="btn btn-outline-secondary" href="{% url cancel_url_name %}">Cancelar</a>
+    </div>
+</form>
+
+{% endblock %}

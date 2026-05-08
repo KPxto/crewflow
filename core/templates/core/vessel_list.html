@@ -1,0 +1,81 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <div class="page-kicker">Cadastros</div>
+        <h1 class="page-title">Navios</h1>
+        <p class="page-subtitle">Lista de navios disponíveis para novos atendimentos.</p>
+    </div>
+
+    <a class="btn btn-primary" href="{% url 'create_vessel' %}">
+        Novo navio
+    </a>
+</div>
+
+<form class="surface p-3 mb-3" method="get">
+    <div class="row g-2 align-items-end">
+        <div class="col-md">
+            <label class="form-label fw-semibold" for="vessel-search">Buscar navio</label>
+            <input
+                class="form-control"
+                id="vessel-search"
+                name="q"
+                placeholder="Digite nome do navio ou IMO"
+                type="search"
+                value="{{ query }}"
+            >
+        </div>
+        <div class="col-md-auto">
+            <button class="btn btn-primary w-100" type="submit">Buscar</button>
+        </div>
+        {% if query %}
+        <div class="col-md-auto">
+            <a class="btn btn-outline-secondary w-100" href="{% url 'vessel_list' %}">Limpar</a>
+        </div>
+        {% endif %}
+    </div>
+</form>
+
+<div class="surface table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Navio</th>
+                <th>IMO</th>
+                <th>Bandeira</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for vessel in vessels %}
+            <tr>
+                <td class="fw-semibold">{{ vessel.name|upper }}</td>
+                <td>{{ vessel.imo|upper }}</td>
+                <td>{{ vessel.flag|default:"-"|upper }}</td>
+                <td>
+                    <div class="d-flex gap-2">
+                        <a class="btn btn-outline-primary btn-sm" href="{% url 'edit_vessel' vessel.id %}">Editar</a>
+                        <a class="btn btn-outline-danger btn-sm" href="{% url 'delete_vessel' vessel.id %}">Apagar</a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4">
+                    <div class="empty-state">
+                        {% if query %}
+                            Nenhum navio encontrado para "{{ query }}".
+                        {% else %}
+                            Nenhum navio cadastrado.
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

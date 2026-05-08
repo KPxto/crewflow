@@ -1,0 +1,43 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <div class="page-kicker">LOTE {{ operation.lote_id|upper }}</div>
+        <h1 class="page-title">Editar movimentação</h1>
+        <p class="page-subtitle">
+            {{ movement.crew_member.name|upper }} · {{ operation.client.name|upper }} · {{ operation.vessel.name|upper }}
+        </p>
+    </div>
+
+    <a class="btn btn-outline-danger" href="{% url 'delete_movement' operation.lote_id movement.id %}">
+        Apagar movimentação
+    </a>
+</div>
+
+<form class="surface form-surface" method="post">
+    {% csrf_token %}
+
+    {% for field in form %}
+        <div class="mb-3">
+            <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}
+                <div class="form-text">{{ field.help_text }}</div>
+            {% endif %}
+            {% if field.errors %}
+                <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+            {% endif %}
+        </div>
+    {% endfor %}
+
+    <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Salvar alterações</button>
+        <a class="btn btn-outline-secondary" href="{% url 'operation_detail' operation.lote_id %}">
+            Voltar para o lote
+        </a>
+    </div>
+</form>
+
+{% endblock %}

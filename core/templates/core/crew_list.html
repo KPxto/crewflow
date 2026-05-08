@@ -1,0 +1,105 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <div class="page-kicker">Cadastros</div>
+        <h1 class="page-title">Tripulantes</h1>
+        <p class="page-subtitle">Lista de tripulantes disponíveis para movimentações.</p>
+    </div>
+
+    <a class="btn btn-primary" href="{% url 'create_crew' %}">
+        Novo tripulante
+    </a>
+</div>
+
+<form class="surface p-3 mb-3" method="get">
+    <div class="row g-2 align-items-end">
+        <div class="col-md">
+            <label class="form-label fw-semibold" for="crew-search">Buscar tripulante</label>
+            <input
+                class="form-control"
+                id="crew-search"
+                name="q"
+                placeholder="Digite nome do tripulante ou passaporte"
+                type="search"
+                value="{{ query }}"
+            >
+        </div>
+        <div class="col-md-auto">
+            <button class="btn btn-primary w-100" type="submit">Buscar</button>
+        </div>
+        {% if query %}
+        <div class="col-md-auto">
+            <a class="btn btn-outline-secondary w-100" href="{% url 'crew_list' %}">Limpar</a>
+        </div>
+        {% endif %}
+    </div>
+</form>
+
+<div class="surface table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Tripulante</th>
+                <th>Nacionalidade</th>
+                <th>Função</th>
+                <th>Passaporte</th>
+                <th>SID</th>
+                <th>Seaman's Book</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for crew_member in crew_members %}
+            <tr>
+                <td>
+                    <div class="fw-semibold">{{ crew_member.name|upper }}</div>
+                    {% if crew_member.date_of_birth %}
+                        <div class="text-muted small">NASC.: {{ crew_member.date_of_birth|date:"d/m/Y" }}</div>
+                    {% endif %}
+                    {% if crew_member.place_of_birth %}
+                        <div class="text-muted small">{{ crew_member.place_of_birth|upper }}</div>
+                    {% endif %}
+                </td>
+                <td>{{ crew_member.nationality|default:"-"|upper }}</td>
+                <td>{{ crew_member.role|default:"-"|upper }}</td>
+                <td>
+                    <div>{{ crew_member.passport_number|upper }}</div>
+                    {% if crew_member.passport_expiration %}
+                        <div class="text-muted small">VALIDADE: {{ crew_member.passport_expiration|date:"d/m/Y" }}</div>
+                    {% endif %}
+                </td>
+                <td>{{ crew_member.sid_number|default:"-"|upper }}</td>
+                <td>
+                    <div>{{ crew_member.seamans_book|default:"-"|upper }}</div>
+                    {% if crew_member.seamans_book_expiration %}
+                        <div class="text-muted small">VALIDADE: {{ crew_member.seamans_book_expiration|date:"d/m/Y" }}</div>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="d-flex gap-2">
+                        <a class="btn btn-outline-primary btn-sm" href="{% url 'edit_crew' crew_member.id %}">Editar</a>
+                        <a class="btn btn-outline-danger btn-sm" href="{% url 'delete_crew' crew_member.id %}">Apagar</a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7">
+                    <div class="empty-state">
+                        {% if query %}
+                            Nenhum tripulante encontrado para "{{ query }}".
+                        {% else %}
+                            Nenhum tripulante cadastrado.
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

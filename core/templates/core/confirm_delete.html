@@ -1,0 +1,30 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <div class="page-kicker">Exclusão</div>
+        <h1 class="page-title">Apagar {{ object_type }}</h1>
+        <p class="page-subtitle">{{ object_name|upper }}</p>
+    </div>
+</div>
+
+<form class="surface form-surface" method="post">
+    {% csrf_token %}
+
+    <div class="alert alert-warning">
+        {{ warning }}
+    </div>
+
+    <p class="mb-0">
+        Confirme para apagar este registro.
+    </p>
+
+    <div class="form-actions">
+        <button class="btn btn-danger" type="submit">Apagar</button>
+        <a class="btn btn-outline-secondary" href="{% url cancel_url_name %}">Cancelar</a>
+    </div>
+</form>
+
+{% endblock %}

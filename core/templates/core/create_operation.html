@@ -1,0 +1,41 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <div class="page-kicker">Novo lote</div>
+        <h1 class="page-title">Criar atendimento</h1>
+        <p class="page-subtitle">Informe cliente, navio e status inicial. O lote será gerado automaticamente.</p>
+    </div>
+
+    <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-outline-primary" href="{% url 'create_client' %}?next=create_operation">
+            + Novo Cliente
+        </a>
+        <a class="btn btn-outline-primary" href="{% url 'create_vessel' %}?next=create_operation">
+            + Novo Navio
+        </a>
+    </div>
+</div>
+
+<form class="surface form-surface" method="post">
+    {% csrf_token %}
+
+    {% for field in form %}
+        <div class="mb-3">
+            <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+                <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+            {% endif %}
+        </div>
+    {% endfor %}
+
+    <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Criar atendimento</button>
+        <a class="btn btn-outline-secondary" href="{% url 'operation_list' %}">Cancelar</a>
+    </div>
+</form>
+
+{% endblock %}

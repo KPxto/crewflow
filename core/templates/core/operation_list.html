@@ -1,0 +1,100 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <div class="page-kicker">Operações</div>
+        <h1 class="page-title">Atendimentos</h1>
+        <p class="page-subtitle">Acompanhe os lotes recebidos, clientes, navios e situação operacional.</p>
+    </div>
+
+    <a class="btn btn-primary" href="{% url 'create_operation' %}">
+        Novo atendimento
+    </a>
+</div>
+
+<div class="surface p-2 mb-3">
+    <div class="filter-tabs">
+        <a
+            class="filter-tab {% if not selected_status %}active{% endif %}"
+            href="{% url 'operation_list' %}"
+        >
+            Todos
+        </a>
+
+        {% for status_value, status_label in status_choices %}
+            <a
+                class="filter-tab {% if selected_status == status_value %}active{% endif %}"
+                href="{% url 'operation_list' %}?status={{ status_value }}"
+            >
+                {{ status_label|upper }}
+            </a>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="surface table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Lote</th>
+                <th>Cliente</th>
+                <th>Navio</th>
+                <th>Terminal</th>
+                <th>QTD</th>
+                <th>Status</th>
+                <th>Criado em</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for operation in operations %}
+            <tr>
+                <td>
+                    <a class="fw-semibold text-decoration-none" href="{% url 'operation_detail' operation.lote_id %}">
+                        {{ operation.lote_id|upper }}
+                    </a>
+                </td>
+                <td>{{ operation.client.name|upper }}</td>
+                <td>{{ operation.vessel.name|upper }}</td>
+                <td>
+                    {% if operation.terminal %}
+                        {{ operation.terminal.name|upper }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+                <td class="fw-semibold">{{ operation.crew_count }}</td>
+                <td>
+                    {% if operation.status == "completed" %}
+                        <span class="badge bg-success">CONCLUÍDO</span>
+                    {% elif operation.status == "in_progress" %}
+                        <span class="badge bg-warning text-dark">EM ANDAMENTO</span>
+                    {% elif operation.status == "partially_completed" %}
+                        <span class="badge bg-info text-dark">PARCIAL</span>
+                    {% elif operation.status == "cancelled" %}
+                        <span class="badge bg-danger">CANCELADO</span>
+                    {% else %}
+                        <span class="badge bg-secondary">{{ operation.get_status_display|upper }}</span>
+                    {% endif %}
+                </td>
+                <td>{{ operation.created_at|date:"d/m/Y H:i"|upper }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7">
+                    <div class="empty-state">
+                        {% if selected_status %}
+                            Nenhum atendimento encontrado para este status.
+                        {% else %}
+                            Nenhum atendimento cadastrado ainda.
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}
