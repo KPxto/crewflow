@@ -2,10 +2,10 @@ from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q
 from django.shortcuts import render, get_object_or_404, redirect
-from .models import Client, CrewMember, Flight, Movement, OperationRequest, Terminal, Vessel
+from .models import Client, CrewMember, Movement, OperationRequest, Terminal, Vessel
 from .forms import (
     ClientForm,
-    FlightForm,
+    ItineraryLegFormSet,
     MovementForm,
     CrewMemberForm,
     OperationRequestForm,
@@ -20,7 +20,6 @@ NEXT_URL_NAMES = {
     "client_list",
     "vessel_list",
     "crew_list",
-    "flight_list",
     "terminal_list",
 }
 
@@ -91,10 +90,8 @@ def operation_detail(request, lote_id):
         lote_id=lote_id
     )
 
-    movements = operation.movements.select_related(
-        "crew_member",
-        "flight"
-    )
+    movements = operation.movements.select_related("crew_member")
+    itinerary_legs = operation.itinerary_legs.all()
 
     return render(
         request,
@@ -102,6 +99,7 @@ def operation_detail(request, lote_id):
         {
             "operation": operation,
             "movements": movements,
+            "itinerary_legs": itinerary_legs,
             "operation_locked": is_operation_locked(operation),
         }
     )
@@ -286,6 +284,36 @@ def edit_operation_status(request, lote_id):
         {
             "form": form,
             "operation": operation,
+        }
+    )
+
+
+@login_required
+def edit_itinerary(request, lote_id):
+    operation = get_object_or_404(
+        OperationRequest,
+        lote_id=lote_id
+    )
+
+    if is_operation_locked(operation):
+        return redirect("operation_detail", lote_id=operation.lote_id)
+
+    if request.method == "POST":
+        formset = ItineraryLegFormSet(request.POST, instance=operation)
+
+        if formset.is_valid():
+            formset.save()
+            return redirect("operation_detail", lote_id=operation.lote_id)
+
+    else:
+        formset = ItineraryLegFormSet(instance=operation)
+
+    return render(
+        request,
+        "core/edit_itinerary.html",
+        {
+            "operation": operation,
+            "formset": formset,
         }
     )
 
@@ -644,89 +672,6 @@ def delete_crew(request, crew_id):
             "object_name": crew_member.name,
             "cancel_url_name": "crew_list",
             "warning": "Excluir um tripulante também remove as movimentações vinculadas a ele.",
-        }
-    )
-
-
-@login_required
-def flight_list(request):
-    flights = Flight.objects.order_by("-departure")
-
-    return render(
-        request,
-        "core/flight_list.html",
-        {"flights": flights}
-    )
-
-
-@login_required
-def create_flight(request):
-    if request.method == "POST":
-        form = FlightForm(request.POST)
-
-        if form.is_valid():
-            form.save()
-            return redirect("flight_list")
-
-    else:
-        form = FlightForm()
-
-    return render(
-        request,
-        "core/registry_form.html",
-        {
-            "form": form,
-            "page_kicker": "Voos",
-            "page_title": "Novo voo",
-            "page_subtitle": "Cadastre o voo para vinculá-lo às movimentações.",
-            "cancel_url_name": "flight_list",
-        }
-    )
-
-
-@login_required
-def edit_flight(request, flight_id):
-    flight = get_object_or_404(Flight, id=flight_id)
-
-    if request.method == "POST":
-        form = FlightForm(request.POST, instance=flight)
-
-        if form.is_valid():
-            form.save()
-            return redirect("flight_list")
-
-    else:
-        form = FlightForm(instance=flight)
-
-    return render(
-        request,
-        "core/registry_form.html",
-        {
-            "form": form,
-            "page_kicker": "Voos",
-            "page_title": "Editar voo",
-            "page_subtitle": str(flight),
-            "cancel_url_name": "flight_list",
-        }
-    )
-
-
-@login_required
-def delete_flight(request, flight_id):
-    flight = get_object_or_404(Flight, id=flight_id)
-
-    if request.method == "POST":
-        flight.delete()
-        return redirect("flight_list")
-
-    return render(
-        request,
-        "core/confirm_delete.html",
-        {
-            "object_type": "voo",
-            "object_name": str(flight),
-            "cancel_url_name": "flight_list",
-            "warning": "Excluir um voo remove a referência dele das movimentações vinculadas.",
         }
     )
 

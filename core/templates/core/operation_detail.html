@@ -12,10 +12,14 @@
     <div class="d-flex gap-2 flex-wrap">
         {% if operation_locked %}
             <button class="btn btn-outline-secondary" type="button" disabled>Editar status</button>
+            <button class="btn btn-outline-secondary" type="button" disabled>Editar itinerÃ¡rio</button>
             <button class="btn btn-secondary" type="button" disabled>Adicionar tripulante</button>
         {% else %}
             <a class="btn btn-outline-primary" href="{% url 'edit_operation_status' operation.lote_id %}">
                 Editar status
+            </a>
+            <a class="btn btn-outline-primary" href="{% url 'edit_itinerary' operation.lote_id %}">
+                Editar itinerÃ¡rio
             </a>
             <a class="btn btn-primary" href="{% url 'add_movement' operation.lote_id %}">
                 Adicionar tripulante
@@ -59,6 +63,42 @@
     </div>
 </div>
 
+<div class="surface table-responsive mb-4">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Ordem</th>
+                <th>Voo</th>
+                <th>Rota</th>
+                <th>Partida</th>
+                <th>Chegada</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for leg in itinerary_legs %}
+            <tr>
+                <td class="fw-semibold">{{ leg.order }}</td>
+                <td>
+                    <div class="fw-semibold">{{ leg.airline|upper }}</div>
+                    <div class="text-muted small">{{ leg.flight_number|upper }}</div>
+                </td>
+                <td>{{ leg.origin|upper }} &rarr; {{ leg.destination|upper }}</td>
+                <td>{{ leg.departure|date:"d/m/Y H:i" }}</td>
+                <td>{{ leg.arrival|date:"d/m/Y H:i" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5">
+                    <div class="empty-state">
+                        Nenhum itinerÃ¡rio cadastrado para este lote.
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
 <div class="surface table-responsive">
     <table class="table table-hover align-middle">
         <thead>
@@ -68,7 +108,6 @@
                 <th>Nacionalidade</th>
                 <th>Tipo</th>
                 <th>Status</th>
-                <th>Voo</th>
                 <th>Ações</th>
             </tr>
         </thead>
@@ -106,15 +145,6 @@
                     {% endif %}
                 </td>
                 <td>
-                    {% if movement.flight %}
-                        <span class="fw-semibold">{{ movement.flight.airline|upper }} {{ movement.flight.flight_number|upper }}</span>
-                        <div class="text-muted small">{{ movement.flight.origin|upper }} → {{ movement.flight.destination|upper }}</div>
-                        <div class="text-muted small">DECOLAGEM: {{ movement.flight.departure|date:"d/m/Y H:i"|upper }}</div>
-                    {% else %}
-                        <span class="text-muted">SEM VOO</span>
-                    {% endif %}
-                </td>
-                <td>
                     <div class="d-flex gap-2 flex-wrap">
                         {% if operation_locked %}
                             <button class="btn btn-outline-secondary btn-sm" type="button" disabled>Notas</button>
@@ -137,7 +167,7 @@
             </tr>
             {% empty %}
             <tr>
-                <td colspan="7">
+                <td colspan="6">
                     <div class="empty-state">
                         Nenhum tripulante vinculado a este lote.
                     </div>

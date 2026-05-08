@@ -1,7 +1,7 @@
 # core/admin.py
 
 from django.contrib import admin
-from .models import Client, Vessel, CrewMember, OperationRequest, Movement
+from .models import Client, Vessel, CrewMember, ItineraryLeg, OperationRequest, Movement
 
 
 @admin.register(OperationRequest)
@@ -15,4 +15,5 @@ class OperationRequestAdmin(admin.ModelAdmin):
 admin.site.register(Client)
 admin.site.register(Vessel)
 admin.site.register(CrewMember)
+admin.site.register(ItineraryLeg)
 admin.site.register(Movement)

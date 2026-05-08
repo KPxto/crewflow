@@ -1,6 +1,8 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm
-from .models import Client, Flight, Movement, CrewMember, OperationRequest, Terminal, Vessel
+from django.core.exceptions import ValidationError
+from django.forms import BaseInlineFormSet, inlineformset_factory
+from .models import Client, ItineraryLeg, Movement, CrewMember, OperationRequest, Terminal, Vessel
 
 
 class BootstrapModelForm(forms.ModelForm):
@@ -16,20 +18,18 @@ class BootstrapModelForm(forms.ModelForm):
 
 
 class MovementForm(BootstrapModelForm):
-    select_fields = {"crew_member", "flight", "type", "status"}
+    select_fields = {"crew_member", "type", "status"}
 
     class Meta:
         model = Movement
         fields = [
             "crew_member",
-            "flight",
             "type",
             "status",
             "notes",
         ]
         labels = {
             "crew_member": "Tripulante",
-            "flight": "Voo",
             "type": "Tipo de movimentação",
             "status": "Status",
             "notes": "Anotações da movimentação",
@@ -111,6 +111,101 @@ class OperationStatusForm(BootstrapModelForm):
         }
 
 
+class ItineraryLegForm(BootstrapModelForm):
+    class Meta:
+        model = ItineraryLeg
+        fields = [
+            "order",
+            "airline",
+            "flight_number",
+            "origin",
+            "destination",
+            "departure",
+            "arrival",
+        ]
+        labels = {
+            "order": "Ordem",
+            "airline": "Companhia aerea",
+            "flight_number": "Codigo do voo",
+            "origin": "Origem",
+            "destination": "Destino",
+            "departure": "Partida",
+            "arrival": "Chegada",
+        }
+        widgets = {
+            "departure": forms.DateTimeInput(
+                format="%Y-%m-%dT%H:%M",
+                attrs={"type": "datetime-local"},
+            ),
+            "arrival": forms.DateTimeInput(
+                format="%Y-%m-%dT%H:%M",
+                attrs={"type": "datetime-local"},
+            ),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["departure"].input_formats = ["%Y-%m-%dT%H:%M"]
+        self.fields["arrival"].input_formats = ["%Y-%m-%dT%H:%M"]
+
+
+def clean_airport(value):
+    return " ".join(value.upper().split())
+
+
+class BaseItineraryLegFormSet(BaseInlineFormSet):
+    def clean(self):
+        super().clean()
+
+        if any(self.errors):
+            return
+
+        legs = []
+
+        for form in self.forms:
+            if not form.cleaned_data or form.cleaned_data.get("DELETE"):
+                continue
+
+            legs.append(form.cleaned_data)
+
+        if not legs:
+            return
+
+        orders = [leg["order"] for leg in legs]
+        if len(orders) != len(set(orders)):
+            raise ValidationError("Nao repita numeros de ordem no itinerario.")
+
+        ordered_legs = sorted(legs, key=lambda leg: leg["order"])
+
+        for index, leg in enumerate(ordered_legs):
+            if leg["order"] < 1:
+                raise ValidationError("A ordem dos voos precisa comecar em 1.")
+
+            if leg["arrival"] <= leg["departure"]:
+                raise ValidationError("Cada chegada precisa ser posterior a partida do mesmo voo.")
+
+            if index == 0:
+                continue
+
+            previous_leg = ordered_legs[index - 1]
+
+            if leg["departure"] < previous_leg["arrival"]:
+                raise ValidationError("A partida de cada voo precisa ser depois da chegada do voo anterior.")
+
+            if clean_airport(leg["origin"]) != clean_airport(previous_leg["destination"]):
+                raise ValidationError("A origem de cada voo precisa bater com o destino do voo anterior.")
+
+
+ItineraryLegFormSet = inlineformset_factory(
+    OperationRequest,
+    ItineraryLeg,
+    form=ItineraryLegForm,
+    formset=BaseItineraryLegFormSet,
+    extra=1,
+    can_delete=True,
+)
+
+
 class ClientForm(BootstrapModelForm):
     class Meta:
         model = Client
@@ -157,43 +252,6 @@ class TerminalForm(BootstrapModelForm):
 
     def clean_state(self):
         return self.cleaned_data["state"].strip().upper()
-
-
-class FlightForm(BootstrapModelForm):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
-        self.fields["departure"].input_formats = ["%Y-%m-%dT%H:%M"]
-        self.fields["arrival"].input_formats = ["%Y-%m-%dT%H:%M"]
-
-    class Meta:
-        model = Flight
-        fields = [
-            "airline",
-            "flight_number",
-            "origin",
-            "destination",
-            "departure",
-            "arrival",
-        ]
-        labels = {
-            "airline": "Companhia aérea",
-            "flight_number": "Número do voo",
-            "origin": "Origem",
-            "destination": "Destino",
-            "departure": "Partida",
-            "arrival": "Chegada",
-        }
-        widgets = {
-            "departure": forms.DateTimeInput(
-                format="%Y-%m-%dT%H:%M",
-                attrs={"type": "datetime-local"},
-            ),
-            "arrival": forms.DateTimeInput(
-                format="%Y-%m-%dT%H:%M",
-                attrs={"type": "datetime-local"},
-            ),
-        }
 
 
 class LoginForm(AuthenticationForm):

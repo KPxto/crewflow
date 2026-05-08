@@ -17,6 +17,7 @@ urlpatterns = [
     path("operations/create/", views.create_operation, name="create_operation"),
     path("operations/<str:lote_id>/", views.operation_detail, name="operation_detail"),
     path("operations/<str:lote_id>/status/edit/", views.edit_operation_status, name="edit_operation_status"),
+    path("operations/<str:lote_id>/itinerary/edit/", views.edit_itinerary, name="edit_itinerary"),
     path("operations/<str:lote_id>/add-movement/", views.add_movement, name="add_movement"),
     path("operations/<str:lote_id>/movements/<int:movement_id>/edit/", views.edit_movement, name="edit_movement"),
     path("operations/<str:lote_id>/movements/<int:movement_id>/delete/", views.delete_movement, name="delete_movement"),
@@ -37,9 +38,4 @@ urlpatterns = [
     path("crew/create/", views.create_crew, name="create_crew"),
     path("crew/<int:crew_id>/edit/", views.edit_crew, name="edit_crew"),
     path("crew/<int:crew_id>/delete/", views.delete_crew, name="delete_crew"),
-    path("flights/", views.flight_list, name="flight_list"),
-    path("flights/create/", views.create_flight, name="create_flight"),
-    path("flights/<int:flight_id>/edit/", views.edit_flight, name="edit_flight"),
-    path("flights/<int:flight_id>/delete/", views.delete_flight, name="delete_flight"),
-
 ]

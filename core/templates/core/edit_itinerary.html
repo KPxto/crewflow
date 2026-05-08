@@ -1,0 +1,142 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <div class="page-kicker">LOTE {{ operation.lote_id|upper }}</div>
+        <h1 class="page-title">Editar itinerario</h1>
+        <p class="page-subtitle">{{ operation.client.name|upper }} Â· {{ operation.vessel.name|upper }}</p>
+    </div>
+</div>
+
+<form class="surface p-4" method="post">
+    {% csrf_token %}
+    {{ formset.management_form }}
+
+    {% if formset.non_form_errors %}
+        <div class="alert alert-danger">
+            {{ formset.non_form_errors|striptags }}
+        </div>
+    {% endif %}
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle" id="itinerary-table">
+            <thead>
+                <tr>
+                    <th>Ordem</th>
+                    <th>Companhia</th>
+                    <th>Codigo</th>
+                    <th>Origem</th>
+                    <th>Destino</th>
+                    <th>Partida</th>
+                    <th>Chegada</th>
+                    <th>Remover</th>
+                </tr>
+            </thead>
+            <tbody id="itinerary-forms">
+                {% for form in formset %}
+                <tr class="itinerary-form-row">
+                    <td>
+                        {{ form.id }}
+                        {{ form.order }}
+                        {% if form.order.errors %}
+                            <div class="text-danger small mt-1">{{ form.order.errors|striptags }}</div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {{ form.airline }}
+                        {% if form.airline.errors %}
+                            <div class="text-danger small mt-1">{{ form.airline.errors|striptags }}</div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {{ form.flight_number }}
+                        {% if form.flight_number.errors %}
+                            <div class="text-danger small mt-1">{{ form.flight_number.errors|striptags }}</div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {{ form.origin }}
+                        {% if form.origin.errors %}
+                            <div class="text-danger small mt-1">{{ form.origin.errors|striptags }}</div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {{ form.destination }}
+                        {% if form.destination.errors %}
+                            <div class="text-danger small mt-1">{{ form.destination.errors|striptags }}</div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {{ form.departure }}
+                        {% if form.departure.errors %}
+                            <div class="text-danger small mt-1">{{ form.departure.errors|striptags }}</div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {{ form.arrival }}
+                        {% if form.arrival.errors %}
+                            <div class="text-danger small mt-1">{{ form.arrival.errors|striptags }}</div>
+                        {% endif %}
+                    </td>
+                    <td class="text-center">
+                        {% if form.instance.pk %}
+                            {{ form.DELETE }}
+                        {% else %}
+                            <button class="btn btn-outline-danger btn-sm remove-itinerary-row" type="button">Remover</button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <template id="empty-itinerary-form">
+        <tr class="itinerary-form-row">
+            <td>{{ formset.empty_form.id }}{{ formset.empty_form.order }}</td>
+            <td>{{ formset.empty_form.airline }}</td>
+            <td>{{ formset.empty_form.flight_number }}</td>
+            <td>{{ formset.empty_form.origin }}</td>
+            <td>{{ formset.empty_form.destination }}</td>
+            <td>{{ formset.empty_form.departure }}</td>
+            <td>{{ formset.empty_form.arrival }}</td>
+            <td class="text-center">
+                <button class="btn btn-outline-danger btn-sm remove-itinerary-row" type="button">Remover</button>
+            </td>
+        </tr>
+    </template>
+
+    <div class="form-actions">
+        <button class="btn btn-outline-primary" type="button" id="add-itinerary-row">Adicionar voo</button>
+        <button class="btn btn-primary" type="submit">Salvar itinerario</button>
+        <a class="btn btn-outline-secondary" href="{% url 'operation_detail' operation.lote_id %}">
+            Voltar para o lote
+        </a>
+    </div>
+</form>
+
+<script>
+    const addButton = document.querySelector("#add-itinerary-row");
+    const formContainer = document.querySelector("#itinerary-forms");
+    const totalForms = document.querySelector("#id_itinerary_legs-TOTAL_FORMS");
+    const emptyFormTemplate = document.querySelector("#empty-itinerary-form");
+
+    addButton.addEventListener("click", () => {
+        const formIndex = Number(totalForms.value);
+        const rowHtml = emptyFormTemplate.innerHTML.replaceAll("__prefix__", formIndex);
+        formContainer.insertAdjacentHTML("beforeend", rowHtml);
+        totalForms.value = formIndex + 1;
+    });
+
+    formContainer.addEventListener("click", (event) => {
+        if (!event.target.classList.contains("remove-itinerary-row")) {
+            return;
+        }
+
+        event.target.closest(".itinerary-form-row").remove();
+    });
+</script>
+
+{% endblock %}

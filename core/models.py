@@ -81,18 +81,6 @@ class CrewMember(models.Model):
         return self.name
 
 
-class Flight(models.Model):
-    airline = models.CharField(max_length=100)
-    flight_number = models.CharField(max_length=20)
-    origin = models.CharField(max_length=100)
-    destination = models.CharField(max_length=100)
-    departure = models.DateTimeField()
-    arrival = models.DateTimeField()
-
-    def __str__(self):
-        return f"{self.airline} {self.flight_number}"
-
-
 class OperationRequest(models.Model):
     class Status(models.TextChoices):
         RECEIVED = "received", "Recebido"
@@ -145,6 +133,40 @@ class OperationRequest(models.Model):
         return self.lote_id
 
 
+class ItineraryLeg(models.Model):
+    operation = models.ForeignKey(
+        "OperationRequest",
+        on_delete=models.CASCADE,
+        related_name="itinerary_legs"
+    )
+    order = models.PositiveIntegerField()
+    airline = models.CharField(max_length=100)
+    flight_number = models.CharField(max_length=20)
+    origin = models.CharField(max_length=100)
+    destination = models.CharField(max_length=100)
+    departure = models.DateTimeField()
+    arrival = models.DateTimeField()
+
+    class Meta:
+        ordering = ["order", "departure"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["operation", "order"],
+                name="unique_itinerary_leg_order_per_operation",
+            ),
+        ]
+
+    def save(self, *args, **kwargs):
+        self.airline = self.airline.strip()
+        self.flight_number = self.flight_number.strip().upper()
+        self.origin = self.origin.strip().upper()
+        self.destination = self.destination.strip().upper()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.order}. {self.airline} {self.flight_number}"
+
+
 class Movement(models.Model):
     class MovementType(models.TextChoices):
         EMBARKATION = "embarkation", "Embarque"
@@ -152,7 +174,6 @@ class Movement(models.Model):
 
     class Status(models.TextChoices):
         WAITING_DOCUMENTS = "waiting_documents", "Aguardando documentos"
-        WAITING_FLIGHT = "waiting_flight", "Aguardando voo"
         WAITING_HOTEL = "waiting_hotel", "Aguardando hotel"
         TRANSFER_SCHEDULED = "transfer_scheduled", "Transfer agendado"
         IN_TRANSIT = "in_transit", "Em deslocamento"
@@ -168,12 +189,6 @@ class Movement(models.Model):
         related_name="movements"
     )
     crew_member = models.ForeignKey("CrewMember", on_delete=models.CASCADE)
-    flight = models.ForeignKey(
-        "Flight",
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True
-    )
     type = models.CharField(
         max_length=20,
         choices=MovementType.choices,
